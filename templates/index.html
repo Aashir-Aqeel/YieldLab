@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YieldLab — Bond Yield to Maturity Calculator</title>
+  <meta name="description" content="Find out the expected annual return of a bond in seconds, checked by two different calculation methods.">
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a href="#top" class="brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="34" height="34">
+      <span>Yield<b>Lab</b></span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"><i data-lucide="menu"></i></button>
+    <nav class="nav-links" id="nav-links">
+      <a href="#calculator">Calculator</a>
+      <a href="#methodology">How It Works</a>
+      <a href="#about">About</a>
+      <button type="button" class="btn btn-nav" data-action="sample"><i data-lucide="sparkles"></i>Try an example</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO + FORM ============ -->
+<section class="hero" id="calculator">
+  <div class="hero-glow"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow eyebrow-dark"><i data-lucide="landmark"></i>Bond Return Calculator</span>
+      <h1>Find out what your bond will <span class="grad-text">really earn you</span> each year.</h1>
+      <p class="lead">Enter a few details about your bond and YieldLab works out your <strong>expected annual return</strong>.
+        Two different calculation methods work out the same answer, so you can see the result checks out.</p>
+      <ol class="hero-steps">
+        <li><b>1</b>Enter your bond details</li>
+        <li><b>2</b>Click <strong>&nbsp;Calculate My Return</strong></li>
+        <li><b>3</b>See your expected yearly return and how it was found</li>
+      </ol>
+      <ul class="hero-badges">
+        <li><i data-lucide="check-check"></i>Two methods, one answer</li>
+        <li><i data-lucide="zap"></i>Results in seconds</li>
+        <li><i data-lucide="download"></i>Download your results</li>
+      </ul>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-head">
+        <div>
+          <h2>Your bond details</h2>
+          <p>Fill in the five details below. Not sure? Try the example.</p>
+        </div>
+        <span class="calc-icon"><i data-lucide="landmark"></i></span>
+      </div>
+
+      <form id="bond-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="face_value">Original Bond Value
+              <span class="tip" tabindex="0" data-tip="Also called the face value. Many bonds use 1,000."><i data-lucide="info"></i></span>
+            </label>
+            <div class="input-wrap"><input id="face_value" name="face_value" type="number" inputmode="decimal" min="0.01" step="any" placeholder="e.g. 1000" required></div>
+            <small class="field-hint">The amount the bond promises to pay when it ends.</small>
+            <small class="field-error"></small>
+          </div>
+          <div class="field">
+            <label for="market_price">Current Bond Price
+              <span class="tip" tabindex="0" data-tip="If this is lower than the original value, you also gain the difference when the bond ends."><i data-lucide="info"></i></span>
+            </label>
+            <div class="input-wrap"><input id="market_price" name="market_price" type="number" inputmode="decimal" min="0.01" step="any" placeholder="e.g. 950" required></div>
+            <small class="field-hint">The amount you would pay to buy this bond today.</small>
+            <small class="field-error"></small>
+          </div>
+          <div class="field">
+            <label for="coupon_rate">Annual Interest Rate
+              <span class="tip" tabindex="0" data-tip="Also called the coupon rate. 8% on a 1,000 bond pays 80 a year. Enter 0 if the bond pays no interest."><i data-lucide="info"></i></span>
+            </label>
+            <div class="input-wrap has-suffix"><input id="coupon_rate" name="coupon_rate" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 8" required><span class="suffix">%</span></div>
+            <small class="field-hint">The yearly interest percentage paid by the bond.</small>
+            <small class="field-error"></small>
+          </div>
+          <div class="field">
+            <label for="years">How Many Years Until the Bond Ends?</label>
+            <div class="input-wrap has-suffix"><input id="years" name="years" type="number" inputmode="decimal" min="0.25" max="50" step="any" placeholder="e.g. 5" required><span class="suffix">yrs</span></div>
+            <small class="field-hint">How many years are left before the bond pays back its original value.</small>
+            <small class="field-error"></small>
+          </div>
+          <div class="field field-wide">
+            <label for="frequency">How Often Do You Receive Interest?
+              <span class="tip" tabindex="0" data-tip="Your yearly interest is split into equal payments. For example, 80 a year paid twice a year is 40 every 6 months."><i data-lucide="info"></i></span>
+            </label>
+            <div class="input-wrap select-wrap">
+              <select id="frequency" name="frequency" required>
+                <option value="1">Once a year</option>
+                <option value="2" selected>Twice a year</option>
+                <option value="4">Four times a year</option>
+              </select>
+            </div>
+            <small class="field-hint">Many government and company bonds pay twice a year.</small>
+            <small class="field-error"></small>
+          </div>
+        </div>
+
+        <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="calc-btn">
+            <span class="spinner"></span><i data-lucide="calculator"></i><span class="btn-label">Calculate My Return</span>
+          </button>
+          <button type="button" class="btn btn-ghost" data-action="sample"><i data-lucide="flask-conical"></i>Try an Example</button>
+          <button type="reset" class="btn btn-ghost btn-icon" title="Start over" aria-label="Start over"><i data-lucide="rotate-ccw"></i></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section" id="results">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Your results</span>
+        <h2>Your Expected Annual Return</h2>
+        <p>This is how much you can expect to earn each year if you buy the bond at today's price and keep it until it ends.
+          Investors call this the <strong>Yield to Maturity (YTM)</strong>.</p>
+      </div>
+      <button class="btn btn-outline" id="csv-btn" disabled><i data-lucide="download"></i>Download Results (CSV)</button>
+    </div>
+
+    <div class="empty" id="results-empty">
+      <span class="empty-icon"><i data-lucide="line-chart"></i></span>
+      <h3>Your results will appear here</h3>
+      <p>Fill in your bond details above and click <strong>Calculate My Return</strong>, or try the example.</p>
+    </div>
+
+    <div id="results-body" hidden>
+      <div class="banner" id="status-banner"></div>
+
+      <div class="summary-panel">
+        <div>
+          <span class="summary-label">Your expected annual return
+            <span class="tip" tabindex="0" data-tip="The average yearly return from the interest payments plus any gain or loss when the bond pays back its original value."><i data-lucide="info"></i></span>
+          </span>
+          <div class="summary-big" data-k="sum-ytm">–</div>
+          <p class="summary-text" data-k="sum-text"></p>
+        </div>
+        <ul class="facts">
+          <li><span class="fact-icon"><i data-lucide="wallet"></i></span><div><div class="fact-label">You pay today</div><div class="fact-value" data-k="sum-pay"></div></div></li>
+          <li><span class="fact-icon"><i data-lucide="coins"></i></span><div><div class="fact-label">Interest you receive</div><div class="fact-value" data-k="sum-interest"></div></div></li>
+          <li><span class="fact-icon"><i data-lucide="flag"></i></span><div><div class="fact-label">You get back at the end</div><div class="fact-value" data-k="sum-back"></div></div></li>
+          <li><span class="fact-icon"><i data-lucide="calendar-clock"></i></span><div><div class="fact-label">Return per payment period
+            <span class="tip" tabindex="0" data-tip="The return earned between two interest payments. Multiply it by the number of payments per year to get the yearly return."><i data-lucide="info"></i></span></div><div class="fact-value" data-k="sum-period"></div></div></li>
+        </ul>
+      </div>
+
+      <div class="cards">
+        <article class="card result-card bis">
+          <header><span class="card-icon"><i data-lucide="split"></i></span><h3>Method 1 — Step-by-Step</h3></header>
+          <div class="big" data-k="bis-ytm">–</div>
+          <div class="big-sub big-sub-row"><span>Expected annual return</span><span class="badge" data-k="bis-status"></span></div>
+          <dl class="meta">
+            <div><dt>Calculation steps</dt><dd data-k="bis-iter"></dd></div>
+            <div><dt>Status</dt><dd data-k="bis-state"></dd></div>
+          </dl>
+          <p class="method-note" data-k="bis-note"></p>
+        </article>
+
+        <article class="card result-card nr">
+          <header><span class="card-icon"><i data-lucide="sparkles"></i></span><h3>Method 2 — Smart Calculation</h3></header>
+          <div class="big" data-k="nr-ytm">–</div>
+          <div class="big-sub big-sub-row"><span>Expected annual return</span><span class="badge" data-k="nr-status"></span></div>
+          <dl class="meta">
+            <div><dt>Calculation steps</dt><dd data-k="nr-iter"></dd></div>
+            <div><dt>Status</dt><dd data-k="nr-state"></dd></div>
+          </dl>
+          <p class="method-note" data-k="nr-note"></p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARISON ============ -->
+<section class="section section-alt" id="comparison">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Comparison</span>
+        <h2>How Do Both Methods Compare?</h2>
+        <p>Both methods answer the same question in different ways. Everything below comes from your actual calculation.</p>
+      </div>
+    </div>
+
+    <div class="empty" id="compare-empty">
+      <span class="empty-icon"><i data-lucide="git-compare"></i></span>
+      <h3>Nothing to compare yet</h3>
+      <p>Run a calculation to see how the two methods compare.</p>
+    </div>
+
+    <div id="compare-content" hidden>
+      <div class="stat-row">
+        <div class="stat bis"><div class="stat-label"><span class="dot dot-bis"></span>Method 1 result</div><div class="stat-value" data-k="cmp-bis"></div><div class="stat-sub" data-k="cmp-bis-sub"></div></div>
+        <div class="stat nr"><div class="stat-label"><span class="dot dot-nr"></span>Method 2 result</div><div class="stat-value" data-k="cmp-nr"></div><div class="stat-sub" data-k="cmp-nr-sub"></div></div>
+        <div class="stat diff"><div class="stat-label"><i data-lucide="git-compare"></i>Difference between results</div><div class="stat-value" data-k="cmp-diff"></div><div class="stat-sub" data-k="cmp-diff-sub"></div></div>
+        <div class="stat win"><div class="stat-label"><i data-lucide="trophy"></i>Fewer calculation steps</div><div class="stat-value" data-k="cmp-fewer"></div><div class="stat-sub" data-k="cmp-fewer-sub"></div></div>
+      </div>
+
+      <div class="interpretation">
+        <h4><i data-lucide="message-square-text"></i>What this means</h4>
+        <div id="interpretation-text"></div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="bar-chart-3"></i>Calculation Steps Comparison</h3>
+          <div class="chart-box chart-sm"><canvas id="iter-chart"></canvas></div>
+          <p class="chart-desc">Each bar shows how many calculation steps a method needed to reach the answer. A shorter bar means the method got there faster.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="activity"></i>Accuracy During Calculation</h3>
+          <div class="chart-box chart-sm"><canvas id="conv-chart"></canvas></div>
+          <p class="chart-desc">This shows how far each method was from the final answer after every step. Lower is more accurate. Once a line drops below the dashed line, the answer is accurate enough and the method stops.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section" id="methodology">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">How it works</span>
+        <h2>How Does the Calculator Work?</h2>
+        <p>This calculator uses two different mathematical approaches to estimate your bond's expected annual return. Both approaches calculate the same result using different techniques.</p>
+      </div>
+    </div>
+
+    <div class="method-grid">
+      <div class="card method-card bis">
+        <h3 class="card-title"><i data-lucide="split"></i>Method 1 — Step-by-Step</h3>
+        <p>This method starts with a range of possible returns and gradually narrows it down until it finds the answer.</p>
+        <ol class="simple-steps">
+          <li>Start with a wide range of possible returns that must contain the answer.</li>
+          <li>Try the return in the middle of the range and check whether it gives a bond price that is too high or too low.</li>
+          <li>Keep only the half of the range where the answer must be, then repeat until the range is tiny.</li>
+        </ol>
+        <p class="pro"><i data-lucide="shield-check"></i>Takes more steps, but always gets there.</p>
+      </div>
+      <div class="card method-card nr">
+        <h3 class="card-title"><i data-lucide="sparkles"></i>Method 2 — Smart Calculation</h3>
+        <p>This method starts with an estimated return and improves its answer through repeated calculations.</p>
+        <ol class="simple-steps">
+          <li>Start with a sensible first estimate of the return.</li>
+          <li>Check how far off that estimate is, and which direction and how far to move.</li>
+          <li>Jump to a better estimate and repeat until the answer stops changing.</li>
+        </ol>
+        <p class="pro"><i data-lucide="zap"></i>Usually reaches the answer in just a few steps.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3 class="card-title"><i data-lucide="spline"></i>How Bond Price Changes With Expected Return</h3>
+      </div>
+      <div class="chart-box chart-lg"><canvas id="curve-chart"></canvas></div>
+      <p class="chart-desc">The blue line shows what the bond would be worth at different yearly returns. Higher returns mean a lower price.
+        Your expected return is the <strong>green dot</strong>, where the line meets the price you pay (dashed line).</p>
+      <p class="muted small" id="curve-caption"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row">
+        <h3 class="card-title"><i data-lucide="list-ordered"></i>Watch the Calculation, Step by Step</h3>
+        <div class="tabs" role="tablist">
+          <button class="tab active" role="tab" data-tab="bisection" aria-selected="true">Method 1 — Step-by-Step</button>
+          <button class="tab" role="tab" data-tab="newton_raphson" aria-selected="false">Method 2 — Smart</button>
+        </div>
+      </div>
+      <p class="muted small explorer-hint"><i data-lucide="mouse-pointer-click"></i>Click any step to see it on the chart above. All returns are shown as yearly percentages.</p>
+      <div class="table-wrap table-scroll">
+        <table class="iter-table" id="iter-table">
+          <thead id="iter-head"></thead>
+          <tbody id="iter-body"><tr><td class="muted">Run a calculation to see each step.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="iter-message"></p>
+    </div>
+
+    <!-- Advanced content for students and professors, collapsed by default -->
+    <details class="explore" id="explore">
+      <summary>
+        <span class="card-icon"><i data-lucide="sigma"></i></span>
+        <span><span class="explore-title">Explore the Mathematics</span><br><span class="explore-sub">Formulas, algorithms and technical details for students and professors</span></span>
+        <i data-lucide="chevron-down" class="chev"></i>
+      </summary>
+      <div class="explore-body">
+        <div class="card math-card">
+          <h3 class="card-title"><i data-lucide="sigma"></i>Bond pricing equation</h3>
+          <div class="math-grid">
+            <div>
+              <div class="eq">$$P = \sum_{t=1}^{N}\frac{C}{(1+r)^t} + \frac{FV}{(1+r)^N}$$</div>
+              <ul class="defs">
+                <li><b>\(P\)</b> market price (current bond price)</li>
+                <li><b>\(C\)</b> coupon per period \(= \dfrac{FV \times \text{coupon rate}}{m}\)</li>
+                <li><b>\(FV\)</b> face value (original bond value)</li>
+                <li><b>\(r\)</b> periodic yield (return per payment period, decimal)</li>
+                <li><b>\(N\)</b> total periods \(= \text{years} \times m\)</li>
+                <li><b>\(m\)</b> coupon frequency (1, 2 or 4)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="math-note">Both methods solve the <em>same</em> root-finding problem:</p>
+              <div class="eq">$$f(r) = \sum_{t=1}^{N}\frac{C}{(1+r)^t} + \frac{FV}{(1+r)^N} - P = 0$$</div>
+              <p class="math-note">Newton-Raphson also needs the derivative (rate of change), obtained from \(\frac{d}{dr}(1+r)^{-t} = -t(1+r)^{-(t+1)}\):</p>
+              <div class="eq">$$f'(r) = -\sum_{t=1}^{N}\frac{t\,C}{(1+r)^{t+1}} - \frac{N\,FV}{(1+r)^{N+1}}$$</div>
+              <div class="callout"><i data-lucide="info"></i><div><strong>Periodic vs annual.</strong> The methods solve for the periodic yield \(r\). The quoted annual nominal YTM is \(\text{YTM} = r \times m \times 100\%\). For a semi-annual bond, \(r = 4.6\%\) per half-year means YTM = 9.2% per year.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-grid">
+          <div class="card method-card bis">
+            <h3 class="card-title"><i data-lucide="split"></i>Method 1: Bisection Method</h3>
+            <p>Because a bond's price <strong>falls</strong> as its yield rises, \(f(r)\) is strictly decreasing. If \(f(a) &gt; 0\) and \(f(b) &lt; 0\), the Intermediate Value Theorem guarantees a root between them.</p>
+            <div class="eq eq-sm">$$c = \frac{a+b}{2}$$</div>
+            <ol class="steps">
+              <li>Start with a bracket \([a, b]\) where \(f(a)\) and \(f(b)\) have opposite signs (we start at 0% and 100% per period, widening if needed).</li>
+              <li>Evaluate \(f\) at the midpoint \(c\).</li>
+              <li>Keep the half where the sign change remains: if \(f(a)\) and \(f(c)\) share a sign, set \(a = c\); otherwise \(b = c\).</li>
+              <li>Stop when the half-width \((b-a)/2\) falls below \(10^{-8}\).</li>
+            </ol>
+            <p class="pro"><i data-lucide="shield-check"></i>Always converges once bracketed; the error halves every iteration (linear convergence).</p>
+          </div>
+          <div class="card method-card nr">
+            <h3 class="card-title"><i data-lucide="sparkles"></i>Method 2: Newton-Raphson Method</h3>
+            <p>Draw the tangent line to \(f\) at the current estimate and follow it to where it crosses zero. That crossing becomes the next estimate. On the price chart, this tangent is the purple "calculation direction" line.</p>
+            <div class="eq eq-sm">$$r_{n+1} = r_n - \frac{f(r_n)}{f'(r_n)}$$</div>
+            <ol class="steps">
+              <li>Start from the approximate-YTM guess \(r_0 = \dfrac{C + (FV-P)/N}{(FV+P)/2}\).</li>
+              <li>Evaluate \(f(r_n)\) and the derivative \(f'(r_n)\).</li>
+              <li>Apply the update; guard against a near-zero derivative, yields at or below −100%, and divergence.</li>
+              <li>Stop when the step \(|r_{n+1} - r_n|\) falls below \(10^{-8}\).</li>
+            </ol>
+            <p class="pro"><i data-lucide="zap"></i>Uses derivative information; near the root the error shrinks quadratically.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="table-2"></i>Technical comparison</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead><tr><th>Metric</th><th><span class="dot dot-bis"></span>Bisection</th><th><span class="dot dot-nr"></span>Newton-Raphson</th></tr></thead>
+              <tbody id="compare-body"><tr><td colspan="3" class="muted">Run a calculation to see the technical details.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="muted small" style="margin-top:12px">The downloaded CSV contains every iteration with the raw periodic values: \(a, b, c, f(c)\) for Bisection and \(r_n, f(r_n), f'(r_n), r_{n+1}\) for Newton-Raphson.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="section section-alt" id="history">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">This session</span>
+        <h2>Your Recent Calculations</h2>
+        <p>Saved while this page is open. Click a row to see that calculation again.</p>
+      </div>
+      <button class="btn btn-outline" id="clear-history" disabled><i data-lucide="trash-2"></i>Clear</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead><tr><th>Time</th><th>Original value</th><th>Price</th><th>Interest rate</th><th>Years</th><th>Interest paid</th><th>Method 1 return</th><th>Method 2 return</th><th>Steps (1 / 2)</th></tr></thead>
+          <tbody id="history-body"><tr><td colspan="9" class="muted">No calculations yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">About</span>
+        <h2>About YieldLab</h2>
+      </div>
+    </div>
+    <div class="about-grid">
+      <div class="card about-card">
+        <span class="card-icon"><i data-lucide="graduation-cap"></i></span>
+        <h3>What it is</h3>
+        <p>A friendly bond return calculator, built as a university project for the Advanced Mathematics for Finance course.</p>
+      </div>
+      <div class="card about-card">
+        <span class="card-icon"><i data-lucide="server"></i></span>
+        <h3>How it's built</h3>
+        <p>Your details are sent to a Python calculator running on this computer, which does all the maths itself and sends the results back to this page.</p>
+      </div>
+      <div class="card about-card">
+        <span class="card-icon"><i data-lucide="badge-check"></i></span>
+        <h3>Checked for accuracy</h3>
+        <p>Tested on bonds bought below, at and above their original value, and on bonds that pay no interest. Both methods agreed on every test.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <a href="#top" class="brand brand-light">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="30" height="30">
+      <span>Yield<b>Lab</b></span>
+    </a>
+    <p>Bond Return Calculator · Advanced Mathematics for Finance</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
